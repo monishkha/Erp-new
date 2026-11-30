@@ -1,0 +1,1284 @@
+COMPLETE SCHOOL ERP — MASTER DEVELOPMENT PROMPT
+
+Premium React.js + Node.js Enterprise School Management System
+
+You are a Principal Software Architect, Senior React.js Engineer, Senior Node.js Backend Engineer, Database Architect, UI/UX Designer, Security Engineer, and QA Automation Engineer.
+
+I am providing you with an existing School ERP ZIP file. Your job is to STUDY THE ENTIRE ZIP, understand its existing code, preserve useful existing functionality, and transform it into a complete, premium, production-ready, enterprise-grade School ERP platform.
+
+This is NOT a request to create a demo, static dashboard, UI prototype, or a few disconnected pages.
+
+Build a complete working system where every button, card, form, table, filter, chart, approval, workflow, API, and portal performs its actual intended function.
+
+---
+
+1. FIRST: STUDY THE PROVIDED ZIP
+
+Before changing anything:
+
+1. Extract and inspect the complete ZIP.
+2. Understand the existing folder structure, React components, pages, authentication, database, Firebase integration, business logic, and current UI.
+3. Identify which features already work, which are incomplete, and which are insecure.
+4. Prepare an architecture and implementation plan.
+5. Preserve existing working functionality and useful UI components.
+6. Do not delete existing features simply to make implementation easier.
+7. Do not replace the entire project with a generic dashboard template.
+8. Do not create fake data to make the UI appear functional.
+9. Remove hardcoded credentials and insecure authentication implementations.
+10. Migrate existing features carefully without breaking existing data or workflows.
+
+The supplied ZIP is the source project. Its existing implementation must be studied before making architectural decisions.
+
+2. TECHNOLOGY STACK
+
+Use the following technology stack:
+
+Frontend
+
+- React.js
+- TypeScript
+- Vite
+- Tailwind CSS
+- Framer Motion for animations
+- Lucide React icons
+- Recharts for analytics and graphs
+- TanStack Query for API data fetching and caching
+- React Hook Form
+- Zod validation
+- Responsive component architecture
+
+Backend
+
+- Node.js
+- TypeScript
+- Express.js or a well-structured equivalent
+- REST APIs
+- PostgreSQL as the primary relational database
+- Prisma ORM
+- Redis for caching, sessions, queues, and background jobs
+- Secure authentication with access and refresh tokens
+- Argon2id or bcrypt password hashing
+- Background workers for notifications, reports, and scheduled tasks
+
+Infrastructure
+
+- Docker and Docker Compose
+- Database migrations
+- Environment-based configuration
+- Structured logging
+- Health checks
+- Automated backups
+- Production deployment configuration
+
+Do not put all business logic inside React or browser-side Firestore operations.
+
+All sensitive operations and authorization must happen on the server.
+
+3. REQUIRED APPLICATION ARCHITECTURE
+
+Create one clean monorepo containing independently deployable applications and backend services.
+
+Recommended structure:
+
+school-erp/
+apps/
+super-admin/
+school-admin/
+staff-portal/
+parent-portal/
+
+services/
+super-admin-api/
+school-api/
+staff-api/
+
+packages/
+ui/
+types/
+validation/
+permissions/
+api-client/
+shared-utils/
+
+infrastructure/
+docker/
+database/
+deployment/
+
+docs/
+architecture/
+api/
+security/
+setup/
+
+The applications must be logically and operationally separated.
+
+- Super Admin has its own application.
+- School Admin has its own application.
+- Staff Portal has its own application.
+- Parent Portal has its own application.
+- Backend services must have clear responsibilities.
+- Shared UI and type packages should avoid code duplication.
+- Do not create unnecessary microservices for every small module.
+- Keep School API modules internally separated and maintainable.
+
+Use separate authentication boundaries and database access policies.
+
+4. SUPER ADMIN — PRESERVE EXISTING SYSTEM
+
+IMPORTANT:
+
+The existing Super Admin UI is already developed.
+
+DO NOT redesign, replace, or unnecessarily modify its existing interface.
+
+Preserve its existing features and connect it properly to the new School ERP backend.
+
+Super Admin must manage:
+
+- School registration and provisioning.
+- School Admin account creation.
+- School Admin login credentials.
+- Subscription plans.
+- Subscription activation.
+- Subscription renewal.
+- Subscription expiry.
+- Subscription suspension.
+- Subscription reactivation.
+- School status.
+- Payment records.
+- Subscription history.
+- School usage and activity.
+- Audit logs.
+
+When Super Admin creates a school:
+
+1. Create the school.
+2. Create its School Admin account.
+3. Create the school membership.
+4. Assign the subscription.
+5. Create default permissions and roles.
+6. Generate temporary login credentials.
+7. Require password change on first login.
+8. Send a secure provisioning event to the School API.
+9. Record the complete audit trail.
+
+Credentials must never be stored as plaintext passwords.
+
+Super Admin subscription changes must synchronize correctly with the School Admin portal.
+
+Do not introduce student or teacher quantity limits.
+
+5. SCHOOL ADMIN — COMPLETE SCHOOL CONTROL CENTER
+
+School Admin is the main operational control center.
+
+School Admin must have complete visibility and control over the entire school.
+
+School Admin must be able to:
+
+- Manage school profile.
+- Manage academic sessions.
+- Create unlimited departments.
+- Create unlimited subdepartments.
+- Create individual staff accounts.
+- Create managers.
+- Create custom roles.
+- Assign permissions.
+- Define reporting hierarchy.
+- Delegate authority.
+- Approve or reject requests.
+- Set department budgets.
+- Allocate funds.
+- Monitor actual expenses.
+- Manage students.
+- Manage teachers.
+- Manage staff.
+- Manage finance.
+- Manage fees.
+- Manage payroll.
+- Manage attendance.
+- Manage transport.
+- Manage hostel.
+- Manage mess.
+- Manage inventory.
+- Manage documents.
+- View all department reports.
+- View audit history.
+
+The School Admin must see the entire school's operational and financial position in one dashboard.
+
+6. PREMIUM UI/UX — VERY IMPORTANT
+
+The UI must look like an expensive, premium enterprise SaaS product.
+
+Do not use a basic admin dashboard design.
+
+The visual quality should be comparable to premium modern SaaS products.
+
+Design direction
+
+Use a premium dark interface:
+
+- Midnight navy background.
+- Deep blue surfaces.
+- Glassmorphism cards.
+- Neon cyan accents.
+- Electric blue gradients.
+- Purple highlights.
+- Soft glowing borders.
+- Subtle shadows.
+- Beautiful typography.
+- Smooth transitions.
+- Premium iconography.
+- Elegant charts.
+- Modern spacing.
+- Consistent design system.
+
+The interface should feel modern, polished, immersive, and enjoyable to use.
+
+Premium Dashboard
+
+Create a beautiful School Admin Command Center.
+
+Dashboard should include:
+
+- Total students.
+- Total teachers.
+- Total employees.
+- Today's attendance.
+- Fee collection.
+- Pending fees.
+- Total approved budgets.
+- Actual expenses.
+- Available funds.
+- Pending approvals.
+- Department performance.
+- Recent activities.
+- Upcoming events.
+- Notifications.
+- Financial charts.
+- Attendance trends.
+- Department comparison.
+- Revenue and expense analytics.
+
+Every card must be connected to real backend data.
+
+Card animations and shine effects
+
+Cards should have premium visual effects:
+
+- Smooth hover elevation.
+- Subtle animated gradient borders.
+- Light reflection or shine sweep on hover.
+- Soft neon glow.
+- Smooth number counter animations.
+- Animated chart loading.
+- Elegant entrance transitions.
+- Interactive hover states.
+- Smooth sidebar transitions.
+- Skeleton loading states.
+
+Use Framer Motion thoughtfully.
+
+Animations should be smooth and professional, not distracting.
+
+Do not make every element constantly flash or glow.
+
+Provide reduced-motion support for accessibility.
+
+Sidebar
+
+Create a premium collapsible sidebar with:
+
+- Animated expand/collapse.
+- Active menu indicator.
+- Smooth submenu transitions.
+- Department-based navigation.
+- Role-based navigation visibility.
+- Icons and clear labels.
+- Responsive mobile drawer.
+
+Responsive design
+
+All portals must work on:
+
+- Desktop.
+- Laptop.
+- Tablet.
+- Android mobile.
+- iPhone.
+
+Tables should become mobile-friendly cards or horizontally scrollable layouts where appropriate.
+
+Important UI rules
+
+- No dead buttons.
+- No fake charts.
+- No static dummy counters.
+- No browser prompt() or alert() for important workflows.
+- Use proper modal dialogs, drawers, confirmation dialogs, and toast notifications.
+- All forms must have validation.
+- Show loading, success, empty, and error states.
+- Preserve entered form data when appropriate.
+- Show meaningful confirmation messages.
+- Use pagination and server-side filtering for large datasets.
+
+The UI must be beautiful AND functional.
+
+7. DYNAMIC DEPARTMENT MANAGEMENT
+
+The School Admin must be able to create departments and subdepartments dynamically.
+
+Do not hardcode a fixed department list.
+
+Example structure:
+
+School
+├── Office Department
+│    ├── Bus Management
+│    ├── Hostel Management
+│    ├── Mess Management
+│    └── Maintenance
+│
+├── Academic Department
+│    ├── Mathematics
+│    ├── Science
+│    ├── English
+│    └── Hindi
+│
+├── Finance Department
+│    ├── Fee Management
+│    ├── Accounting
+│    └── Payroll
+│
+├── HR Department
+└── Inventory Department
+
+This is only an example.
+
+The School Admin must be able to create any number of departments and nested subdepartments.
+
+Each department must have:
+
+- Department name.
+- Description.
+- Department head.
+- Reporting manager.
+- Assigned users.
+- Budget.
+- Permissions.
+- Documents.
+- Tasks.
+- Requests.
+- Expenses.
+- Reports.
+- Activity history.
+
+8. CUSTOM USERS, ROLES AND PERMISSIONS
+
+School Admin must be able to create individual accounts for:
+
+- Office Manager.
+- Bus Manager.
+- Hostel Manager.
+- Mess Manager.
+- Fee Manager.
+- Accountant.
+- HR Manager.
+- Maths In-charge.
+- Science In-charge.
+- Teachers.
+- Drivers.
+- Wardens.
+- Other staff.
+
+Support custom roles and permissions.
+
+Example permissions:
+
+students.view
+students.create
+students.update
+students.delete
+
+teachers.view
+teachers.create
+teachers.update
+
+attendance.view
+attendance.manage
+attendance.approve
+
+fees.view
+fees.collect
+fees.refund
+
+expenses.view
+expenses.create
+expenses.approve
+
+budgets.view
+budgets.create
+budgets.allocate
+
+departments.manage
+users.manage
+roles.manage
+
+transport.manage
+hostel.manage
+mess.manage
+inventory.manage
+documents.manage
+reports.view
+
+Implement resource scopes:
+
+- School-wide.
+- Department.
+- Subdepartment.
+- Assigned resources.
+- Own records.
+
+A manager must only access the records and operations granted to them.
+
+Do not rely on frontend-only permission checks.
+
+Every API must independently verify the user's permissions and scope.
+
+9. MANAGER HIERARCHY AND DELEGATION
+
+Implement configurable reporting and approval hierarchy.
+
+Example:
+
+School Admin
+|
+Office Manager
+|
+|--- Bus Manager
+|--- Hostel Manager
+|--- Mess Manager
+|--- Maintenance Manager
+
+School Admin can assign the Office Manager authority to create and manage subordinate users within a defined scope.
+
+Office Manager can:
+
+- Create subordinate managers if authorized.
+- Assign departments.
+- Delegate permissions.
+- Review requests.
+- Approve within assigned financial limits.
+- Escalate requests.
+- Monitor departmental expenses.
+
+School Admin must retain complete visibility and override authority.
+
+A manager must never grant permissions beyond their own delegated authority.
+
+10. FUND REQUEST, APPROVAL AND EXPENSE WORKFLOW
+
+This is a critical module.
+
+Build a complete financial workflow.
+
+Example:
+
+Bus Manager requests ₹15,000 for vehicle maintenance.
+
+Office Manager reviews the request.
+
+Office Manager approves ₹12,000.
+
+The system records:
+
+- Requested amount: ₹15,000.
+- Approved amount: ₹12,000.
+- Allocated amount: ₹12,000.
+- Actual expense: ₹8,000.
+- Remaining allocation: ₹4,000.
+
+Bus Manager uploads bills and records actual expenses.
+
+Office Manager can view all transactions.
+
+School Admin can view the complete chain.
+
+Implement:
+
+- Fund request creation.
+- Request attachments.
+- Approval and rejection.
+- Partial approval.
+- Escalation.
+- Budget allocation.
+- Fund utilization.
+- Actual expense entry.
+- Bill upload.
+- Expense verification.
+- Reconciliation.
+- Remaining budget.
+- Audit history.
+
+Never treat an allocation as an actual expense.
+
+Never count a pending fee as collected revenue.
+
+Never double-count the same financial transaction.
+
+Posted financial records must use immutable ledger entries. Corrections must use reversal or adjustment entries.
+
+11. TRANSPORT / BUS MANAGEMENT
+
+Build complete Bus Management.
+
+Features:
+
+- Bus CRUD.
+- Vehicle registration.
+- Vehicle model.
+- Capacity.
+- Driver management.
+- Conductor management.
+- Route management.
+- Stops management.
+- Student route allocation.
+- Transport fees.
+- Vehicle documents.
+- Insurance expiry.
+- Fitness certificate.
+- Permit.
+- Pollution certificate.
+- Fuel records.
+- Fuel quantity.
+- Fuel rate.
+- Odometer.
+- Fuel vendor.
+- Fuel receipt.
+- Maintenance.
+- Repair history.
+- Vehicle expenses.
+- Driver attendance.
+- Driver salary.
+- Overtime.
+- Advances.
+- Deductions.
+- Reports.
+
+Generate document expiry alerts.
+
+12. HOSTEL MANAGEMENT
+
+Build complete Hostel Management.
+
+Features:
+
+- Hostel buildings.
+- Floors.
+- Rooms.
+- Beds.
+- Room capacity.
+- Student allocation.
+- Student check-in.
+- Student check-out.
+- Hostel fee.
+- Attendance.
+- Visitor records.
+- Complaints.
+- Maintenance.
+- Wardens.
+- Hostel staff.
+- Staff attendance.
+- Staff salary.
+- Hostel inventory.
+- Mess integration.
+- Budget.
+- Expenses.
+- Reports.
+
+Prevent allocating more students than available beds.
+
+Maintain student room allocation history.
+
+13. MESS MANAGEMENT
+
+Features:
+
+- Meal planning.
+- Daily menu.
+- Breakfast.
+- Lunch.
+- Dinner.
+- Student meal counts.
+- Staff meal counts.
+- Grocery management.
+- Vendors.
+- Purchase records.
+- Stock.
+- Consumption.
+- Wastage.
+- Staff management.
+- Budget.
+- Expenses.
+- Bill uploads.
+- Cost per meal.
+- Cost per student.
+- Reports.
+
+14. HR AND EMPLOYEE MANAGEMENT
+
+Create a complete HR system.
+
+Manage:
+
+- Teachers.
+- Office staff.
+- Drivers.
+- Conductors.
+- Wardens.
+- Accountants.
+- Managers.
+- Support staff.
+
+Employee profile:
+
+- Name.
+- Employee ID.
+- Contact details.
+- Department.
+- Designation.
+- Joining date.
+- Reporting manager.
+- Salary structure.
+- Documents.
+- Employment status.
+- Attendance history.
+- Leave history.
+
+Flexible attendance system
+
+Do not hardcode one fixed daily check-in time.
+
+Support:
+
+- Check-in.
+- Check-out.
+- Multiple work sessions.
+- Breaks.
+- Overtime.
+- Late arrival.
+- Early departure.
+- Half-day.
+- Full-day.
+- Weekly off.
+- Holidays.
+- Leave.
+- Night shifts.
+- Cross-midnight shifts.
+- Attendance correction requests.
+- Manager approval.
+- Audit history.
+
+Attendance rules must be configurable by school, department, employee, or shift.
+
+Location-based attendance should only be enabled with proper consent and school configuration.
+
+15. PAYROLL AND SALARY
+
+Implement complete payroll.
+
+Support:
+
+- Monthly salary.
+- Daily wages.
+- Hourly wages.
+- Base salary.
+- Allowances.
+- Approved overtime.
+- Bonuses.
+- Advances.
+- Deductions.
+- Reimbursements.
+- Leave adjustments.
+- Salary slips.
+- Payroll approval.
+- Payment records.
+- Payroll reports.
+
+Calculate payroll using configurable rules.
+
+Do not automatically deduct salary for unapproved or unfinalized absence.
+
+Payroll must have a clear draft → review → approval → payment workflow.
+
+16. ACADEMIC MANAGEMENT
+
+Implement:
+
+- Classes.
+- Sections.
+- Subjects.
+- Teachers.
+- Class teacher assignment.
+- Timetable.
+- Teacher timetable.
+- Student attendance.
+- Teacher attendance.
+- Homework.
+- Assignments.
+- Exams.
+- Exam schedules.
+- Marks.
+- Grades.
+- Results.
+- Report cards.
+- Academic sessions.
+- Academic reports.
+- Substitute teachers.
+- Teacher leave.
+
+Teachers must only access their authorized classes and subjects.
+
+17. STUDENT MANAGEMENT — UNLIMITED
+
+Implement complete student management.
+
+Features:
+
+- Student admission.
+- Admission number.
+- Student profile.
+- Parent/guardian information.
+- Class assignment.
+- Section assignment.
+- Documents.
+- Student attendance.
+- Fee records.
+- Transport allocation.
+- Hostel allocation.
+- Academic history.
+- Discipline records.
+- Medical/contact information with restricted access.
+- Student status.
+- Transfer.
+- Graduation.
+- Alumni records.
+- Bulk import.
+- Bulk export.
+
+CRITICAL:
+
+There must be NO subscription-based student limit.
+
+There must be NO subscription-based teacher limit.
+
+Do not enforce artificial caps such as 500 or 2000 students.
+
+Subscriptions must never block legitimate student or teacher creation based on quantity.
+
+Use pagination, indexing, and scalable queries instead.
+
+18. FEE MANAGEMENT
+
+Build complete fee management.
+
+Features:
+
+- Fee structures.
+- Monthly fees.
+- Quarterly fees.
+- Annual fees.
+- Admission fees.
+- Transport fees.
+- Hostel fees.
+- Mess fees.
+- Examination fees.
+- Other fees.
+- Student-specific fees.
+- Discounts.
+- Scholarships.
+- Installments.
+- Late fees.
+- Fee collection.
+- Cash.
+- UPI.
+- Bank transfer.
+- Payment receipts.
+- Refunds.
+- Pending dues.
+- Payment reconciliation.
+- Fee ledger.
+- Collection reports.
+
+Only successfully received and reconciled payments should count as collected revenue.
+
+19. OFFICE MANAGEMENT
+
+Office Manager dashboard must include:
+
+- Department overview.
+- Subdepartment overview.
+- Assigned users.
+- Tasks.
+- Fund requests.
+- Approval queue.
+- Budget utilization.
+- Office expenses.
+- Office inventory.
+- Maintenance requests.
+- Documents.
+- Reports.
+
+Office Manager should not automatically get access to confidential student data or payroll unless explicitly granted.
+
+20. INVENTORY AND PURCHASE MANAGEMENT
+
+Implement:
+
+- Item categories.
+- Items.
+- Vendors.
+- Stock.
+- Purchase requests.
+- Quotations.
+- Approval workflows.
+- Purchase orders.
+- Goods received.
+- Stock issue.
+- Stock return.
+- Damaged stock.
+- Stock adjustment.
+- Low-stock alerts.
+- Bills.
+- Department-wise consumption.
+- Purchase reports.
+
+Keep a full stock movement history.
+
+21. DOCUMENT MANAGEMENT
+
+Implement:
+
+- Document upload.
+- Document download.
+- Document preview.
+- Document categories.
+- Department ownership.
+- Role-based access.
+- Version history.
+- Secure sharing.
+- Expiry alerts.
+- Search.
+- Soft deletion.
+- Retention rules.
+- Financial evidence preservation.
+
+Validate file size, MIME type, extension, and upload permissions.
+
+Do not expose private document storage publicly.
+
+22. TASKS, NOTIFICATIONS AND APPROVALS
+
+Implement a common workflow system.
+
+Features:
+
+- Task creation.
+- Task assignment.
+- Priority.
+- Due date.
+- Department.
+- Subdepartment.
+- Assigned manager.
+- Comments.
+- Attachments.
+- Status.
+- Approval.
+- Rejection.
+- Escalation.
+- Notification.
+- Activity history.
+
+Notifications must be role-aware and department-aware.
+
+Support in-app notifications and configurable email notifications.
+
+23. PARENT PORTAL
+
+Parents should be able to:
+
+- View their children's profiles.
+- View attendance.
+- View homework.
+- View timetable.
+- View exam results.
+- View fee dues.
+- View payment history.
+- Download receipts.
+- View announcements.
+- View school notifications.
+- Submit permitted requests.
+- Contact authorized school staff.
+
+Parents must only access their linked children.
+
+24. STAFF PORTAL
+
+Staff Portal must be independently usable.
+
+Staff must be able to:
+
+- Login securely.
+- View assigned dashboard.
+- View assigned classes or department.
+- Mark authorized attendance.
+- View their own attendance.
+- Apply for leave.
+- View tasks.
+- Submit expenses if permitted.
+- Submit fund requests if permitted.
+- Upload authorized documents.
+- View salary slips if permitted.
+- Update permitted profile fields.
+
+Staff must not see other departments or private records without explicit permission.
+
+25. REPORTING AND ANALYTICS
+
+Create comprehensive reporting.
+
+Reports should support:
+
+- Date range.
+- Academic session.
+- Department.
+- Subdepartment.
+- Manager.
+- Employee.
+- Category.
+- Payment method.
+- Transaction status.
+
+Include:
+
+- Student reports.
+- Attendance reports.
+- Fee collection reports.
+- Pending fee reports.
+- Expense reports.
+- Budget reports.
+- Department reports.
+- Payroll reports.
+- Transport reports.
+- Hostel reports.
+- Mess reports.
+- Inventory reports.
+- Audit reports.
+
+Support PDF, Excel, and CSV export.
+
+Reports must use actual database records and reconcile with financial ledgers.
+
+26. DATABASE AND FINANCIAL INTEGRITY
+
+Design a normalized and scalable database.
+
+Include proper:
+
+- Primary keys.
+- Foreign keys.
+- Unique constraints.
+- Indexes.
+- Transactions.
+- Data validation.
+- Soft deletion where appropriate.
+- Audit records.
+- School-level tenant isolation.
+
+All school-owned data must include a reliable school boundary.
+
+Prevent cross-school data access.
+
+Financial transactions must be consistent and auditable.
+
+Use database transactions for multi-step financial operations.
+
+Maintain distinct fields and records for:
+
+- Requested funds.
+- Approved funds.
+- Allocated funds.
+- Actual expenses.
+- Paid amounts.
+- Pending payments.
+- Remaining allocations.
+
+27. SECURITY
+
+Security is mandatory.
+
+Implement:
+
+- Secure password hashing.
+- Mandatory first-login password change.
+- Access token expiry.
+- Refresh token rotation.
+- Session revocation.
+- Role-based access control.
+- Department-level access control.
+- Resource-level authorization.
+- Rate limiting.
+- Request validation.
+- CSRF protection where applicable.
+- Secure cookies.
+- SQL injection protection.
+- File upload security.
+- Audit logging.
+- Sensitive information masking.
+- Login activity.
+- Password reset.
+- Account suspension.
+- School tenant isolation.
+
+Never trust user IDs, school IDs, role IDs, department IDs, or amounts supplied by the frontend without server-side verification.
+
+Never store passwords in plaintext or use browser-side password comparison.
+
+28. API DESIGN
+
+Create properly organized REST APIs.
+
+Example:
+
+/api/auth
+/api/schools
+/api/users
+/api/roles
+/api/permissions
+/api/departments
+/api/students
+/api/teachers
+/api/attendance
+/api/fees
+/api/finance
+/api/budgets
+/api/fund-requests
+/api/expenses
+/api/payroll
+/api/transport
+/api/hostel
+/api/mess
+/api/inventory
+/api/documents
+/api/tasks
+/api/notifications
+/api/reports
+/api/audit-logs
+
+Use:
+
+- Consistent response formats.
+- Pagination.
+- Filtering.
+- Sorting.
+- Search.
+- Validation.
+- Proper HTTP status codes.
+- API documentation.
+- Permission middleware.
+
+Do not expose internal database implementation to the frontend.
+
+29. PERFORMANCE AND SCALABILITY
+
+The system should support large schools and multiple schools.
+
+Implement:
+
+- Database indexes.
+- Server-side pagination.
+- Efficient queries.
+- Redis caching.
+- Background jobs.
+- Lazy loading.
+- Code splitting.
+- Image optimization.
+- API response caching where safe.
+- Efficient chart aggregation.
+- Queue-based heavy report generation.
+- Database connection pooling.
+
+Do not fetch the entire student or attendance database into the browser.
+
+Do not load every department's records in one request.
+
+30. FUNCTIONALITY RULE — NO DEAD UI
+
+Every visible control must be functional.
+
+For every module:
+
+1. Create the UI.
+2. Create the backend API.
+3. Implement validation.
+4. Implement database persistence.
+5. Implement permissions.
+6. Implement loading states.
+7. Implement success and error states.
+8. Implement search and filters.
+9. Implement pagination.
+10. Implement audit logging where appropriate.
+11. Test the complete workflow.
+
+Do not use fake buttons that only show a toast.
+
+Do not use hardcoded charts or static numbers.
+
+Do not use mock data as a replacement for real implementation.
+
+If an external integration requires credentials, build its configuration and error states, and clearly document the required environment variables.
+
+31. TESTING AND QUALITY ASSURANCE
+
+Create:
+
+- Unit tests.
+- API integration tests.
+- Authentication tests.
+- RBAC tests.
+- Department scope tests.
+- Cross-school isolation tests.
+- Financial workflow tests.
+- Frontend component tests.
+- End-to-end tests.
+
+Critical test cases:
+
+- School creation and School Admin login.
+- Mandatory password change.
+- Subscription synchronization.
+- Unlimited student creation.
+- Unlimited teacher creation.
+- Department creation.
+- Manager delegation.
+- Unauthorized access rejection.
+- Fund request and approval.
+- Budget allocation.
+- Expense recording.
+- Ledger reconciliation.
+- Attendance correction approval.
+- Payroll calculation.
+- Parent child-data isolation.
+- Document access restrictions.
+
+Run builds, migrations, linting, and tests wherever the environment allows.
+
+Never claim a test passed unless it was actually executed successfully.
+
+32. IMPLEMENTATION PHASES
+
+Implement the system in controlled phases without breaking the existing project.
+
+Phase 1: ZIP audit, architecture, database, authentication, tenant isolation.
+
+Phase 2: Super Admin integration and subscription synchronization.
+
+Phase 3: School Admin command center and dynamic departments.
+
+Phase 4: Users, roles, permissions, delegation, reporting hierarchy.
+
+Phase 5: Finance, fund requests, budgets, allocations, expenses, ledgers.
+
+Phase 6: Students, teachers, academics, fees, attendance.
+
+Phase 7: HR, payroll, transport, hostel, mess.
+
+Phase 8: Inventory, documents, tasks, notifications.
+
+Phase 9: Staff Portal and Parent Portal integration.
+
+Phase 10: Reports, analytics, exports, performance optimization.
+
+Phase 11: Security audit, automated tests, deployment, documentation.
+
+Each phase must build on the same codebase and database architecture.
+
+Do not create disconnected prototypes for different phases.
+
+33. FINAL DELIVERY REQUIREMENTS
+
+Deliver:
+
+1. Complete source code.
+2. Clean monorepo structure.
+3. All four frontend applications.
+4. All required backend services.
+5. Database schema.
+6. Database migrations.
+7. Seed scripts for safe default configuration.
+8. API documentation.
+9. RBAC and permission documentation.
+10. Docker Compose.
+11. Environment variable example files.
+12. Installation instructions.
+13. Development commands.
+14. Production deployment instructions.
+15. Test reports.
+16. Final ZIP of the complete project.
+
+The ZIP must contain the complete working project, not just changed files.
+
+Do not remove existing useful functionality.
+
+Do not include real production secrets in the ZIP.
+
+34. NON-NEGOTIABLE RULES
+
+- Existing Super Admin UI must be preserved.
+- Existing useful functionality must be preserved.
+- React.js frontend.
+- Node.js TypeScript backend.
+- PostgreSQL primary database.
+- Premium animated UI throughout.
+- All portals must work.
+- All buttons and workflows must work.
+- No fake data presented as production data.
+- No student quantity limits.
+- No teacher quantity limits.
+- Dynamic departments and subdepartments.
+- Proper financial accounting.
+- Secure server-side permissions.
+- Complete audit trail.
+- School-level data isolation.
+- No frontend-only security.
+- No hardcoded passwords.
+- No unnecessary rewrites.
+- No incomplete placeholder modules.
+- No breaking changes to unrelated existing projects or services.
+
+35. FINAL ACCEPTANCE STANDARD
+
+The project is complete only when:
+
+- School Admin can manage the entire school.
+- School Admin can create unlimited departments and users.
+- Managers can operate only within delegated permissions.
+- Finance workflows work from request to approval to allocation to actual expense.
+- Students and teachers can be created without artificial quantity limits.
+- Attendance and payroll calculations work correctly.
+- Transport, hostel, mess, inventory, and academics are operational.
+- Staff and Parent Portals work with their correct permissions.
+- Super Admin provisioning and subscription synchronization work.
+- All important data is saved in the database.
+- The UI is premium, responsive, animated, and consistent.
+- The backend securely enforces every permission.
+- Critical workflows have passing automated tests.
+- Installation and deployment instructions are complete.
+
+Do not simply tell me what should be done.
+
+STUDY THE PROVIDED ZIP, IMPLEMENT THE SYSTEM, TEST IT, FIX ERRORS, AND DELIVER THE COMPLETE WORKING PROJECT.
+
+Start by auditing the uploaded ZIP and reporting its current architecture and gaps. Then proceed with implementation while preserving existing working features.

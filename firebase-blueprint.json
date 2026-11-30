@@ -1,0 +1,399 @@
+{
+  "entities": {
+    "AdminMarker": {
+      "title": "Platform Admin Marker",
+      "description": "Marker document granting platform owner privileges to a verified UID.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "maxLength": 254 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "createdAt"]
+    },
+    "SuperAdminSecurity": {
+      "title": "Super Admin Security & 2FA",
+      "description": "Protected 2FA (TOTP) and security configuration for Super Admin accounts.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "maxLength": 254 },
+        "totpEnabled": { "type": "boolean" },
+        "totpSecret": { "type": "string", "maxLength": 128 },
+        "roleTitle": { "type": "string", "maxLength": 80 },
+        "permissions": { "type": "array", "description": "Max 40 Super Admin permissions" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "totpEnabled", "updatedAt"]
+    },
+    "UserProfile": {
+      "title": "Public User Profile",
+      "description": "Minimal non-PII user identity record.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "roleKeys": { "type": "array", "description": "Max 10 role keys" },
+        "status": { "type": "string", "enum": ["ACTIVE", "SUSPENDED"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "roleKeys", "status", "createdAt"]
+    },
+    "UserPrivateInfo": {
+      "title": "User Private PII",
+      "description": "Strictly owner/admin-isolated PII (email, phone, school assignments).",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "maxLength": 254 },
+        "phone": { "type": "string", "maxLength": 24 },
+        "schoolIds": { "type": "array", "description": "Max 20 linked school IDs" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "updatedAt"]
+    },
+    "SubscriptionPlan": {
+      "title": "Subscription Plan",
+      "description": "Platform subscription plan catalog (unlimited students & teachers on all plans).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "description": { "type": "string", "maxLength": 300 },
+        "billingCycle": { "type": "string", "enum": ["Monthly", "Quarterly", "Yearly"] },
+        "price": { "type": "number" },
+        "trialDays": { "type": "number" },
+        "discountPercent": { "type": "number" },
+        "studentLimit": { "type": "null" },
+        "moduleAccess": { "type": "array", "description": "Max 30 modules" },
+        "isActive": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "billingCycle", "price", "isActive", "createdAt"]
+    },
+    "PlatformSettings": {
+      "title": "Platform Settings",
+      "description": "Non-secret platform branding, billing, notification, and security configuration.",
+      "type": "object",
+      "properties": {
+        "platformName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "supportEmail": { "type": "string", "maxLength": 254 },
+        "supportPhone": { "type": "string", "maxLength": 32 },
+        "maintenanceMode": { "type": "boolean" },
+        "maintenanceMessage": { "type": "string", "maxLength": 400 },
+        "defaultTimezone": { "type": "string", "maxLength": 80 },
+        "currency": { "type": "string", "maxLength": 12 },
+        "receiptPrefix": { "type": "string", "maxLength": 24 },
+        "defaultPlan": { "type": "string", "maxLength": 40 },
+        "trialDaysDefault": { "type": "number" },
+        "allowSelfSignup": { "type": "boolean" },
+        "emailFromName": { "type": "string", "maxLength": 120 },
+        "emailReplyTo": { "type": "string", "maxLength": 254 },
+        "emailEnabled": { "type": "boolean" },
+        "notifyOnPayment": { "type": "boolean" },
+        "notifyOnRenewal": { "type": "boolean" },
+        "notifyOnTicket": { "type": "boolean" },
+        "require2faForSuperAdmin": { "type": "boolean" },
+        "sessionTimeoutMinutes": { "type": "number" },
+        "forcePasswordChangeOnReset": { "type": "boolean" },
+        "passwordMinLength": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "updatedByUid": { "type": "string", "maxLength": 128 }
+      },
+      "required": ["platformName", "maintenanceMode", "defaultTimezone", "updatedAt", "updatedByUid"]
+    },
+    "School": {
+      "title": "School Tenant",
+      "description": "Registered school tenant managed by Super Admin.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "registrationNo": { "type": "string", "minLength": 2, "maxLength": 64 },
+        "code": { "type": "string", "minLength": 2, "maxLength": 32 },
+        "name": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "type": { "type": "string", "maxLength": 40 },
+        "address": { "type": "string", "maxLength": 240 },
+        "city": { "type": "string", "maxLength": 100 },
+        "state": { "type": "string", "maxLength": 100 },
+        "postalCode": { "type": "string", "maxLength": 12 },
+        "phone": { "type": "string", "maxLength": 24 },
+        "email": { "type": "string", "maxLength": 254 },
+        "principalName": { "type": "string", "maxLength": 120 },
+        "studentCount": { "type": "number" },
+        "teacherCount": { "type": "number" },
+        "status": { "type": "string", "enum": ["ACTIVE", "SUSPENDED", "ARCHIVED"] },
+        "planName": { "type": "string", "maxLength": 64 },
+        "billingCycle": { "type": "string", "enum": ["Monthly", "Quarterly", "Yearly"] },
+        "planPrice": { "type": "number" },
+        "discountPercent": { "type": "number" },
+        "subscriptionStatus": { "type": "string", "enum": ["TRIALING", "ACTIVE", "EXPIRED", "SUSPENDED"] },
+        "subscriptionStartsAt": { "type": "string" },
+        "subscriptionEndsAt": { "type": "string" },
+        "trialEndsAt": { "type": "string" },
+        "lastReminderAt": { "type": "string" },
+        "suspendedAt": { "type": "string" },
+        "suspensionReason": { "type": "string", "maxLength": 300 },
+        "primaryAdminName": { "type": "string", "maxLength": 120 },
+        "primaryAdminEmail": { "type": "string", "maxLength": 254 },
+        "primaryAdminPhone": { "type": "string", "maxLength": 24 },
+        "accessEmails": { "type": "array", "description": "Max 100 authorized admin emails" },
+        "createdByUid": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "registrationNo", "code", "name", "status", "accessEmails", "createdByUid", "createdAt", "updatedAt"]
+    },
+    "SubscriptionHistory": {
+      "title": "Subscription History Entry",
+      "description": "Immutable ledger of subscription lifecycle actions (assign, upgrade, downgrade, renew, extend, discount, trial, suspend).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "schoolId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "schoolName": { "type": "string", "maxLength": 160 },
+        "action": { "type": "string", "maxLength": 48 },
+        "previousPlan": { "type": "string", "maxLength": 64 },
+        "newPlan": { "type": "string", "maxLength": 64 },
+        "billingCycle": { "type": "string", "maxLength": 32 },
+        "amount": { "type": "number" },
+        "discountPercent": { "type": "number" },
+        "trialDays": { "type": "number" },
+        "previousEndsAt": { "type": "string" },
+        "newEndsAt": { "type": "string" },
+        "notes": { "type": "string", "maxLength": 400 },
+        "actorUid": { "type": "string", "maxLength": 128 },
+        "actorName": { "type": "string", "maxLength": 120 },
+        "accessEmails": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "schoolId", "schoolName", "action", "actorUid", "accessEmails", "createdAt"]
+    },
+    "Payment": {
+      "title": "Subscription Payment",
+      "description": "School subscription payment, invoice, refund, and reconciliation ledger record.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "schoolId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "schoolName": { "type": "string", "maxLength": 160 },
+        "planName": { "type": "string", "maxLength": 64 },
+        "billingCycle": { "type": "string", "maxLength": 32 },
+        "amount": { "type": "number" },
+        "discountAmount": { "type": "number" },
+        "utr": { "type": "string", "minLength": 3, "maxLength": 120 },
+        "paymentMode": { "type": "string", "maxLength": 40 },
+        "status": { "type": "string", "enum": ["PENDING", "VERIFIED", "REJECTED", "REFUNDED", "FAILED"] },
+        "remarks": { "type": "string", "maxLength": 500 },
+        "receiptNumber": { "type": "string", "maxLength": 80 },
+        "invoiceNumber": { "type": "string", "maxLength": 80 },
+        "refundReason": { "type": "string", "maxLength": 400 },
+        "failureReason": { "type": "string", "maxLength": 400 },
+        "refundedAt": { "type": "string" },
+        "reconciledAt": { "type": "string" },
+        "reconciledByUid": { "type": "string", "maxLength": 128 },
+        "accessEmails": { "type": "array", "description": "Max 100 emails" },
+        "createdByUid": { "type": "string", "maxLength": 128 },
+        "submittedAt": { "type": "string", "format": "date-time" },
+        "verifiedAt": { "type": "string" },
+        "verifiedByUid": { "type": "string", "maxLength": 128 }
+      },
+      "required": ["id", "schoolId", "schoolName", "amount", "utr", "status", "accessEmails", "createdByUid", "submittedAt"]
+    },
+    "SupportTicket": {
+      "title": "School Support Ticket",
+      "description": "Support ticket submitted by a School Admin and managed by Super Admin.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "schoolId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "schoolName": { "type": "string", "maxLength": 160 },
+        "subject": { "type": "string", "minLength": 2, "maxLength": 200 },
+        "description": { "type": "string", "minLength": 2, "maxLength": 3000 },
+        "category": { "type": "string", "maxLength": 64 },
+        "priority": { "type": "string", "enum": ["LOW", "MEDIUM", "HIGH", "URGENT"] },
+        "status": { "type": "string", "enum": ["OPEN", "IN_PROGRESS", "WAITING_SCHOOL", "RESOLVED", "CLOSED"] },
+        "assignedTo": { "type": "string", "maxLength": 120 },
+        "resolutionSummary": { "type": "string", "maxLength": 1500 },
+        "requesterName": { "type": "string", "maxLength": 120 },
+        "requesterEmail": { "type": "string", "maxLength": 254 },
+        "accessEmails": { "type": "array" },
+        "createdByUid": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "schoolId", "schoolName", "subject", "description", "priority", "status", "accessEmails", "createdByUid", "createdAt", "updatedAt"]
+    },
+    "TicketInternalNote": {
+      "title": "Ticket Internal Note",
+      "description": "Super Admin internal-only support ticket note.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ticketId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorUid": { "type": "string", "maxLength": 128 },
+        "authorName": { "type": "string", "maxLength": 120 },
+        "note": { "type": "string", "minLength": 1, "maxLength": 2000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ticketId", "authorUid", "authorName", "note", "createdAt"]
+    },
+    "PlatformAnnouncement": {
+      "title": "Platform Announcement",
+      "description": "Platform-wide or targeted announcement published by Super Admin.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 2, "maxLength": 180 },
+        "body": { "type": "string", "minLength": 2, "maxLength": 2500 },
+        "severity": { "type": "string", "enum": ["INFO", "WARNING", "CRITICAL"] },
+        "targetScope": { "type": "string", "enum": ["ALL_SCHOOLS", "ACTIVE_ONLY", "TRIAL_ONLY", "SPECIFIC_SCHOOL"] },
+        "targetSchoolId": { "type": "string", "maxLength": 128 },
+        "targetSchoolName": { "type": "string", "maxLength": 160 },
+        "isActive": { "type": "boolean" },
+        "createdByUid": { "type": "string", "maxLength": 128 },
+        "createdByName": { "type": "string", "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "title", "body", "severity", "targetScope", "isActive", "createdByUid", "createdAt"]
+    },
+    "Notification": {
+      "title": "System Notification",
+      "description": "User or school-scoped notification.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "schoolId": { "type": "string", "maxLength": 128 },
+        "schoolName": { "type": "string", "maxLength": 160 },
+        "userEmail": { "type": "string", "maxLength": 254 },
+        "targetUid": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 180 },
+        "body": { "type": "string", "minLength": 1, "maxLength": 2000 },
+        "category": { "type": "string", "maxLength": 40 },
+        "readAt": { "type": "string" },
+        "accessEmails": { "type": "array", "description": "Max 100 emails" },
+        "createdByUid": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "title", "body", "category", "accessEmails", "createdByUid", "createdAt"]
+    },
+    "PlatformAuditLog": {
+      "title": "Platform Audit Log",
+      "description": "Immutable platform-wide audit event.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "schoolId": { "type": "string", "maxLength": 128 },
+        "schoolName": { "type": "string", "maxLength": 160 },
+        "actorUid": { "type": "string", "maxLength": 128 },
+        "actorName": { "type": "string", "maxLength": 120 },
+        "action": { "type": "string", "maxLength": 80 },
+        "targetType": { "type": "string", "maxLength": 80 },
+        "targetId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "actorUid", "action", "targetType", "createdAt"]
+    },
+    "UidRole": {
+      "title": "School UID Role Link",
+      "description": "Authoritative role and permission binding for a Firebase UID inside a school.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "schoolId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "memberId": { "type": "string", "maxLength": 128 },
+        "email": { "type": "string", "maxLength": 254 },
+        "roleKey": { "type": "string", "maxLength": 64 },
+        "permissions": { "type": "array", "description": "Max 80 permission strings" },
+        "departmentId": { "type": "string", "maxLength": 128 },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "schoolId", "email", "roleKey", "permissions", "active", "createdAt"]
+    },
+    "SchoolRecord": {
+      "title": "School Scoped Operational Record",
+      "description": "Typed operational record stored under a school tenant subcollection with strict schoolId isolation and accessEmails list guard.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "schoolId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "recordType": { "type": "string", "minLength": 2, "maxLength": 64 },
+        "status": { "type": "string", "maxLength": 48 },
+        "userEmail": { "type": "string", "maxLength": 254 },
+        "accessEmails": { "type": "array", "description": "Max 100 authorized emails" },
+        "payload": { "type": "object" },
+        "createdByUid": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "schoolId", "recordType", "accessEmails", "payload", "createdByUid", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminMarker" },
+      "description": "Bootstrapped Super Admin UID markers."
+    },
+    "/super_admin_security/{uid}": {
+      "schema": { "$ref": "#/entities/SuperAdminSecurity" },
+      "description": "Super Admin TOTP 2FA & role privileges."
+    },
+    "/users/{uid}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Minimal user display records."
+    },
+    "/users/{uid}/private/{docId}": {
+      "schema": { "$ref": "#/entities/UserPrivateInfo" },
+      "description": "Private PII document for the user."
+    },
+    "/subscription_plans/{planId}": {
+      "schema": { "$ref": "#/entities/SubscriptionPlan" },
+      "description": "Platform subscription plan catalog."
+    },
+    "/platform_settings/{settingId}": {
+      "schema": { "$ref": "#/entities/PlatformSettings" },
+      "description": "Non-secret platform configuration."
+    },
+    "/platform_audit_logs/{logId}": {
+      "schema": { "$ref": "#/entities/PlatformAuditLog" },
+      "description": "Platform-level immutable audit log."
+    },
+    "/subscription_history/{entryId}": {
+      "schema": { "$ref": "#/entities/SubscriptionHistory" },
+      "description": "Immutable school subscription lifecycle history."
+    },
+    "/payments/{paymentId}": {
+      "schema": { "$ref": "#/entities/Payment" },
+      "description": "School subscription payment, invoice, refund, and UTR verification records."
+    },
+    "/support_tickets/{ticketId}": {
+      "schema": { "$ref": "#/entities/SupportTicket" },
+      "description": "School support tickets managed by Super Admin."
+    },
+    "/support_tickets/{ticketId}/internal_notes/{noteId}": {
+      "schema": { "$ref": "#/entities/TicketInternalNote" },
+      "description": "Super Admin internal-only support ticket notes."
+    },
+    "/platform_announcements/{announcementId}": {
+      "schema": { "$ref": "#/entities/PlatformAnnouncement" },
+      "description": "Platform announcements broadcast by Super Admin."
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/Notification" },
+      "description": "Cross-portal notifications scoped by userEmail / targetUid / accessEmails."
+    },
+    "/schools/{schoolId}": {
+      "schema": { "$ref": "#/entities/School" },
+      "description": "Multi-tenant school root document."
+    },
+    "/schools/{schoolId}/uid_roles/{uid}": {
+      "schema": { "$ref": "#/entities/UidRole" },
+      "description": "Verified Firebase UID to School role & permissions link."
+    },
+    "/schools/{schoolId}/{subcollection}/{docId}": {
+      "schema": { "$ref": "#/entities/SchoolRecord" },
+      "description": "Tenant-isolated school operational subcollections."
+    }
+  }
+}

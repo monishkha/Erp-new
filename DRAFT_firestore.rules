@@ -1,0 +1,461 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Pillar 4.1: Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Pillar 3: Reusable hardened primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true && request.auth.token.email is string;
+    }
+
+    // Token-only owner check (safe inside allow list: zero get()/exists())
+    function isPlatformOwnerEmail() {
+      return isVerifiedUser() && request.auth.token.email == 'khanpariza15@gmail.com';
+    }
+
+    // Full owner check (safe inside get/create/update/delete)
+    function isPlatformOwner() {
+      return isPlatformOwnerEmail() || (
+        isVerifiedUser() &&
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isOwner(uid) {
+      return isVerifiedUser() && request.auth.uid == uid;
+    }
+
+    function isSchoolAdmin(schoolId) {
+      return isVerifiedUser() && (
+        (exists(/databases/$(database)/documents/schools/$(schoolId)/uid_roles/$(request.auth.uid)) &&
+         get(/databases/$(database)/documents/schools/$(schoolId)/uid_roles/$(request.auth.uid)).data.active == true &&
+         get(/databases/$(database)/documents/schools/$(schoolId)/uid_roles/$(request.auth.uid)).data.roleKey in ['school_admin', 'principal']) ||
+        (exists(/databases/$(database)/documents/schools/$(schoolId)) &&
+         get(/databases/$(database)/documents/schools/$(schoolId)).data.primaryAdminEmail == request.auth.token.email)
+      );
+    }
+
+    function isSchoolMember(schoolId) {
+      return isVerifiedUser() && (
+        (exists(/databases/$(database)/documents/schools/$(schoolId)/uid_roles/$(request.auth.uid)) &&
+         get(/databases/$(database)/documents/schools/$(schoolId)/uid_roles/$(request.auth.uid)).data.active == true) ||
+        (exists(/databases/$(database)/documents/schools/$(schoolId)) &&
+         request.auth.token.email in get(/databases/$(database)/documents/schools/$(schoolId)).data.accessEmails)
+      );
+    }
+
+    // Pillar 5: Bounded string array validation
+    function isBoundedStringList(arr, maxLen) {
+      return arr is list && arr.size() <= maxLen && (arr.size() == 0 || arr[0] is string);
+    }
+
+    function isValidAccessEmails(arr) {
+      return arr is list && arr.size() >= 1 && arr.size() <= 100 && arr[0] is string;
+    }
+
+    // Pillar 2: Entity Validation Blueprints
+    function isValidAdminMarker(data, uid) {
+      return data.keys().hasAll(['uid', 'email', 'createdAt']) &&
+        data.keys().hasOnly(['uid', 'email', 'createdAt']) &&
+        data.uid == uid &&
+        isValidId(data.uid) &&
+        data.email is string && data.email.size() >= 3 && data.email.size() <= 254 &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidUserProfile(data, uid) {
+      return data.keys().hasAll(['uid', 'displayName', 'roleKeys', 'status', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['uid', 'displayName', 'roleKeys', 'status', 'createdAt', 'updatedAt']) &&
+        data.uid == uid &&
+        isValidId(data.uid) &&
+        data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 120 &&
+        isBoundedStringList(data.roleKeys, 10) &&
+        data.status in ['ACTIVE', 'SUSPENDED'] &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidUserPrivate(data, uid) {
+      return data.keys().hasAll(['uid', 'email', 'schoolIds', 'updatedAt']) &&
+        data.keys().hasOnly(['uid', 'email', 'phone', 'schoolIds', 'updatedAt']) &&
+        data.uid == uid &&
+        isValidId(data.uid) &&
+        data.email is string && data.email.size() >= 3 && data.email.size() <= 254 &&
+        (!data.keys().hasAny(['phone']) || (data.phone is string && data.phone.size() <= 24)) &&
+        isBoundedStringList(data.schoolIds, 20) &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidSubscriptionPlan(data, planId) {
+      return data.keys().hasAll(['id', 'name', 'billingCycle', 'price', 'isActive', 'moduleAccess', 'createdAt']) &&
+        data.keys().hasOnly(['id', 'name', 'billingCycle', 'price', 'studentLimit', 'moduleAccess', 'isActive', 'createdAt']) &&
+        data.id == planId &&
+        isValidId(data.id) &&
+        data.name is string && data.name.size() >= 2 && data.name.size() <= 80 &&
+        data.billingCycle in ['Monthly', 'Quarterly', 'Yearly'] &&
+        data.price is number && data.price >= 0 &&
+        (!data.keys().hasAny(['studentLimit']) || data.studentLimit is number || data.studentLimit == null) &&
+        isBoundedStringList(data.moduleAccess, 20) &&
+        data.isActive is bool &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidPlatformSettings(data) {
+      return data.keys().hasAll(['platformName', 'maintenanceMode', 'defaultTimezone', 'updatedAt', 'updatedByUid']) &&
+        data.keys().hasOnly([
+          'platformName', 'supportEmail', 'supportPhone', 'maintenanceMode',
+          'defaultTimezone', 'currency', 'receiptPrefix', 'defaultPlan',
+          'allowSelfSignup', 'updatedAt', 'updatedByUid'
+        ]) &&
+        data.platformName is string && data.platformName.size() >= 2 && data.platformName.size() <= 120 &&
+        (!data.keys().hasAny(['supportEmail']) || data.supportEmail == '' || (data.supportEmail is string && data.supportEmail.size() <= 254)) &&
+        (!data.keys().hasAny(['supportPhone']) || (data.supportPhone is string && data.supportPhone.size() <= 32)) &&
+        (!data.keys().hasAny(['currency']) || (data.currency is string && data.currency.size() <= 12)) &&
+        (!data.keys().hasAny(['receiptPrefix']) || (data.receiptPrefix is string && data.receiptPrefix.size() <= 24)) &&
+        (!data.keys().hasAny(['defaultPlan']) || (data.defaultPlan is string && data.defaultPlan.size() <= 40)) &&
+        (!data.keys().hasAny(['allowSelfSignup']) || data.allowSelfSignup is bool) &&
+        data.maintenanceMode is bool &&
+        data.defaultTimezone is string && data.defaultTimezone.size() >= 2 && data.defaultTimezone.size() <= 80 &&
+        data.updatedByUid is string && isValidId(data.updatedByUid) &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidPlatformAuditLog(data, logId) {
+      return data.keys().hasAll(['id', 'actorUid', 'actorName', 'action', 'targetType', 'createdAt']) &&
+        data.keys().hasOnly(['id', 'schoolId', 'schoolName', 'actorUid', 'actorName', 'action', 'targetType', 'targetId', 'details', 'createdAt']) &&
+        data.id == logId &&
+        isValidId(data.id) &&
+        data.actorUid == request.auth.uid &&
+        data.actorName is string && data.actorName.size() <= 120 &&
+        data.action is string && data.action.size() >= 2 && data.action.size() <= 80 &&
+        data.targetType is string && data.targetType.size() >= 2 && data.targetType.size() <= 80 &&
+        (!data.keys().hasAny(['schoolId']) || data.schoolId == null || isValidId(data.schoolId)) &&
+        (!data.keys().hasAny(['schoolName']) || data.schoolName == null || (data.schoolName is string && data.schoolName.size() <= 160)) &&
+        (!data.keys().hasAny(['targetId']) || data.targetId == null || (data.targetId is string && data.targetId.size() <= 128)) &&
+        (!data.keys().hasAny(['details']) || data.details is map) &&
+        data.createdAt == request.time;
+    }
+
+    function isValidSchool(data, schoolId) {
+      return data.keys().hasAll(['id', 'registrationNo', 'code', 'name', 'status', 'accessEmails', 'createdByUid', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly([
+          'id', 'registrationNo', 'code', 'name', 'type', 'address', 'city', 'state', 'postalCode',
+          'phone', 'email', 'principalName', 'studentCount', 'teacherCount', 'status',
+          'planName', 'billingCycle', 'planPrice', 'subscriptionStatus', 'subscriptionStartsAt', 'subscriptionEndsAt',
+          'primaryAdminName', 'primaryAdminEmail', 'primaryAdminPhone',
+          'accessEmails', 'createdByUid', 'createdAt', 'updatedAt'
+        ]) &&
+        data.id == schoolId &&
+        isValidId(data.id) &&
+        data.registrationNo is string && data.registrationNo.size() >= 1 && data.registrationNo.size() <= 64 &&
+        data.code is string && data.code.size() >= 2 && data.code.size() <= 32 &&
+        data.name is string && data.name.size() >= 2 && data.name.size() <= 160 &&
+        data.status in ['ACTIVE', 'SUSPENDED', 'ARCHIVED'] &&
+        isValidAccessEmails(data.accessEmails) &&
+        data.createdByUid is string && isValidId(data.createdByUid) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidPayment(data, paymentId) {
+      return data.keys().hasAll(['id', 'schoolId', 'schoolName', 'amount', 'utr', 'paymentMode', 'status', 'accessEmails', 'createdByUid', 'submittedAt']) &&
+        data.keys().hasOnly([
+          'id', 'schoolId', 'schoolName', 'planName', 'billingCycle', 'amount', 'utr',
+          'paymentMode', 'status', 'remarks', 'receiptNumber', 'accessEmails',
+          'createdByUid', 'submittedAt', 'verifiedAt', 'verifiedByUid'
+        ]) &&
+        data.id == paymentId &&
+        isValidId(data.id) &&
+        isValidId(data.schoolId) &&
+        data.schoolName is string && data.schoolName.size() >= 1 && data.schoolName.size() <= 160 &&
+        data.amount is number && data.amount > 0 &&
+        data.utr is string && data.utr.size() >= 3 && data.utr.size() <= 120 &&
+        data.paymentMode is string && data.paymentMode.size() >= 2 && data.paymentMode.size() <= 40 &&
+        data.status in ['PENDING', 'VERIFIED', 'REJECTED', 'REFUNDED'] &&
+        isValidAccessEmails(data.accessEmails) &&
+        data.createdByUid is string && isValidId(data.createdByUid) &&
+        data.submittedAt is timestamp;
+    }
+
+    function isValidNotification(data, notificationId) {
+      return data.keys().hasAll(['id', 'title', 'body', 'category', 'accessEmails', 'createdByUid', 'createdAt']) &&
+        data.keys().hasOnly(['id', 'schoolId', 'schoolName', 'userEmail', 'targetUid', 'title', 'body', 'category', 'readAt', 'accessEmails', 'createdByUid', 'createdAt']) &&
+        data.id == notificationId &&
+        isValidId(data.id) &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 180 &&
+        data.body is string && data.body.size() >= 1 && data.body.size() <= 2000 &&
+        data.category is string && data.category.size() >= 1 && data.category.size() <= 40 &&
+        isValidAccessEmails(data.accessEmails) &&
+        data.createdByUid is string && isValidId(data.createdByUid) &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidUidRole(data, schoolId, uid) {
+      return data.keys().hasAll(['uid', 'schoolId', 'email', 'roleKey', 'permissions', 'active', 'createdAt']) &&
+        data.keys().hasOnly(['uid', 'schoolId', 'memberId', 'email', 'roleKey', 'permissions', 'departmentId', 'active', 'createdAt']) &&
+        data.uid == uid &&
+        data.schoolId == schoolId &&
+        isValidId(data.uid) &&
+        isValidId(data.schoolId) &&
+        data.email is string && data.email.size() >= 3 && data.email.size() <= 254 &&
+        data.roleKey is string && data.roleKey.size() >= 2 && data.roleKey.size() <= 64 &&
+        isBoundedStringList(data.permissions, 80) &&
+        data.active is bool &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidSchoolRecord(data, schoolId, docId) {
+      return data.keys().hasAll(['id', 'schoolId', 'recordType', 'accessEmails', 'payload', 'createdByUid', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'schoolId', 'recordType', 'status', 'userEmail', 'accessEmails', 'payload', 'createdByUid', 'createdAt', 'updatedAt']) &&
+        data.id == docId &&
+        data.schoolId == schoolId &&
+        isValidId(data.id) &&
+        isValidId(data.schoolId) &&
+        data.recordType is string && data.recordType.size() >= 2 && data.recordType.size() <= 64 &&
+        (!data.keys().hasAny(['status']) || (data.status is string && data.status.size() <= 48)) &&
+        (!data.keys().hasAny(['userEmail']) || data.userEmail == null || (data.userEmail is string && data.userEmail.size() <= 254)) &&
+        isValidAccessEmails(data.accessEmails) &&
+        data.payload is map &&
+        data.createdByUid is string && isValidId(data.createdByUid) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isAllowedSubcollection(sub) {
+      return sub in [
+        'members', 'custom_roles', 'departments', 'staff', 'salary_history',
+        'students', 'admissions', 'guardians', 'classes', 'subjects',
+        'timetable', 'substitutions', 'exams', 'exam_results', 'homework',
+        'attendance', 'staff_attendance', 'fee_structures', 'fees', 'fee_receipts', 'fee_refunds',
+        'salary_runs', 'payroll_items', 'overtime_entries', 'leave_requests',
+        'approvals', 'ledger_entries', 'fund_requests', 'fund_disbursements',
+        'fund_expenses', 'fund_settlements', 'buses', 'drivers', 'transport_routes',
+        'transport_assignments', 'transport_maintenance', 'transport_expenses',
+        'hostel_buildings', 'hostel_rooms', 'hostel_allocations', 'hostel_charges',
+        'hostel_complaints', 'inventory_items', 'inventory_transactions',
+        'library_books', 'library_loans', 'vendors', 'calendar_events',
+        'custom_fields', 'documents', 'tasks', 'reconciliations',
+        'mess_purchases', 'mess_menus', 'reporting_lines', 'excel_imports', 'school_settings'
+      ];
+    }
+
+    // Bootstrapped connection test path (strictly read-only for signed-in verified users)
+    match /test/connection {
+      allow get: if isVerifiedUser();
+    }
+
+    // Platform Admins Registry
+    match /admins/{uid} {
+      allow get: if isValidId(uid) && (isPlatformOwnerEmail() || isOwner(uid));
+      allow list: if isPlatformOwnerEmail();
+      allow create: if isValidId(uid) && isPlatformOwnerEmail() && isValidAdminMarker(incoming(), uid);
+      allow update, delete: if false;
+    }
+
+    // Users & Private PII Split Collection
+    match /users/{uid} {
+      allow get: if isValidId(uid) && (isPlatformOwner() || isOwner(uid));
+      allow list: if isPlatformOwnerEmail() || (isVerifiedUser() && resource.data.uid == request.auth.uid);
+      allow create: if isValidId(uid) && isVerifiedUser() &&
+        (isPlatformOwner() || (isOwner(uid) && incoming().roleKeys.size() == 0)) &&
+        isValidUserProfile(incoming(), uid) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(uid) && isVerifiedUser() &&
+        isValidUserProfile(incoming(), uid) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          isPlatformOwner() ||
+          (isOwner(uid) && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'updatedAt']))
+        );
+      allow delete: if false;
+
+      match /private/{docId} {
+        allow get: if isValidId(uid) && isValidId(docId) && (isPlatformOwner() || isOwner(uid));
+        allow list: if isPlatformOwnerEmail() || (isVerifiedUser() && resource.data.uid == request.auth.uid);
+        allow create, update: if isValidId(uid) && isValidId(docId) &&
+          (isPlatformOwner() || isOwner(uid)) &&
+          isValidUserPrivate(incoming(), uid) &&
+          incoming().updatedAt == request.time;
+        allow delete: if false;
+      }
+    }
+
+    // Subscription Plans
+    match /subscription_plans/{planId} {
+      allow get: if isValidId(planId) && isVerifiedUser();
+      allow list: if isPlatformOwnerEmail() || (isVerifiedUser() && resource.data.isActive == true);
+      allow create: if isValidId(planId) && isPlatformOwner() && isValidSubscriptionPlan(incoming(), planId) && incoming().createdAt == request.time;
+      allow update: if isValidId(planId) && isPlatformOwner() && isValidSubscriptionPlan(incoming(), planId) && incoming().createdAt == existing().createdAt;
+      allow delete: if false;
+    }
+
+    // Platform Settings
+    match /platform_settings/{settingId} {
+      allow get: if isValidId(settingId) && isPlatformOwner();
+      allow list: if isPlatformOwnerEmail();
+      allow create, update: if isValidId(settingId) && isPlatformOwner() && isValidPlatformSettings(incoming()) && incoming().updatedAt == request.time;
+      allow delete: if false;
+    }
+
+    // Platform Audit Logs (Append-Only)
+    match /platform_audit_logs/{logId} {
+      allow get: if isValidId(logId) && isPlatformOwner();
+      allow list: if isPlatformOwnerEmail();
+      allow create: if isValidId(logId) && isVerifiedUser() && isValidPlatformAuditLog(incoming(), logId);
+      allow update, delete: if false;
+    }
+
+    // Subscription Payments & UTR Verification
+    match /payments/{paymentId} {
+      allow get: if isValidId(paymentId) && (isPlatformOwner() || (isVerifiedUser() && request.auth.token.email in existing().accessEmails));
+      allow list: if isPlatformOwnerEmail() || (isVerifiedUser() && request.auth.token.email in resource.data.accessEmails);
+      allow create: if isValidId(paymentId) && isVerifiedUser() &&
+        exists(/databases/$(database)/documents/schools/$(incoming().schoolId)) &&
+        incoming().createdByUid == request.auth.uid &&
+        incoming().submittedAt == request.time &&
+        isValidPayment(incoming(), paymentId) &&
+        (isPlatformOwner() || incoming().status == 'PENDING');
+      allow update: if isValidId(paymentId) && isPlatformOwner() &&
+        isValidPayment(incoming(), paymentId) &&
+        incoming().submittedAt == existing().submittedAt &&
+        existing().status == 'PENDING';
+      allow delete: if false;
+    }
+
+    // Notifications
+    match /notifications/{notificationId} {
+      allow get: if isValidId(notificationId) && (isPlatformOwner() || (isVerifiedUser() && (request.auth.token.email in existing().accessEmails || existing().userEmail == request.auth.token.email)));
+      allow list: if isPlatformOwnerEmail() || (isVerifiedUser() && (request.auth.token.email in resource.data.accessEmails || resource.data.userEmail == request.auth.token.email));
+      allow create: if isValidId(notificationId) && isVerifiedUser() &&
+        incoming().createdByUid == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        isValidNotification(incoming(), notificationId);
+      allow update: if isValidId(notificationId) && isVerifiedUser() &&
+        isValidNotification(incoming(), notificationId) &&
+        incoming().createdAt == existing().createdAt && (
+          isPlatformOwner() ||
+          ((request.auth.token.email in existing().accessEmails || existing().userEmail == request.auth.token.email) &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['readAt']))
+        );
+      allow delete: if false;
+    }
+
+    // Multi-Tenant Schools Root & Operational Subcollections
+    match /schools/{schoolId} {
+      allow get: if isValidId(schoolId) && (isPlatformOwner() || isSchoolMember(schoolId) || (isVerifiedUser() && request.auth.token.email in existing().accessEmails));
+      allow list: if isPlatformOwnerEmail() || (isVerifiedUser() && request.auth.token.email in resource.data.accessEmails);
+      allow create: if isValidId(schoolId) && isPlatformOwner() &&
+        incoming().createdByUid == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        isValidSchool(incoming(), schoolId);
+      allow update: if isValidId(schoolId) && isValidSchool(incoming(), schoolId) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          isPlatformOwner() ||
+          (isSchoolAdmin(schoolId) && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'phone', 'email', 'address', 'city', 'state', 'postalCode', 'principalName', 'studentCount', 'teacherCount', 'accessEmails', 'updatedAt']))
+        );
+      allow delete: if false;
+
+      // Authoritative UID -> Role & Permissions Binding
+      match /uid_roles/{uid} {
+        allow get: if isValidId(schoolId) && isValidId(uid) && (isPlatformOwner() || isOwner(uid) || isSchoolAdmin(schoolId));
+        allow list: if isPlatformOwnerEmail() || (isVerifiedUser() && resource.data.email == request.auth.token.email);
+        allow create: if isValidId(schoolId) && isValidId(uid) &&
+          (exists(/databases/$(database)/documents/schools/$(schoolId)) || existsAfter(/databases/$(database)/documents/schools/$(schoolId))) &&
+          (isPlatformOwner() || isSchoolAdmin(schoolId)) &&
+          incoming().createdAt == request.time &&
+          isValidUidRole(incoming(), schoolId, uid);
+        allow update: if isValidId(schoolId) && isValidId(uid) &&
+          (isPlatformOwner() || isSchoolAdmin(schoolId)) &&
+          incoming().createdAt == existing().createdAt &&
+          isValidUidRole(incoming(), schoolId, uid);
+        allow delete: if isValidId(schoolId) && isValidId(uid) && (isPlatformOwner() || isSchoolAdmin(schoolId));
+      }
+
+      // Isolated Portal Sub-Account Credential Verifiers (Admin Only)
+      match /credentials/{credId} {
+        allow get: if isValidId(schoolId) && isValidId(credId) && (isPlatformOwner() || isSchoolAdmin(schoolId));
+        allow list: if isPlatformOwnerEmail() || (isVerifiedUser() && request.auth.token.email in resource.data.accessEmails);
+        allow create: if isValidId(schoolId) && isValidId(credId) &&
+          (exists(/databases/$(database)/documents/schools/$(schoolId)) || existsAfter(/databases/$(database)/documents/schools/$(schoolId))) &&
+          (isPlatformOwner() || isSchoolAdmin(schoolId)) &&
+          incoming().createdByUid == request.auth.uid &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          isValidSchoolRecord(incoming(), schoolId, credId);
+        allow update: if isValidId(schoolId) && isValidId(credId) &&
+          (isPlatformOwner() || isSchoolAdmin(schoolId)) &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          isValidSchoolRecord(incoming(), schoolId, credId);
+        allow delete: if isValidId(schoolId) && isValidId(credId) && (isPlatformOwner() || isSchoolAdmin(schoolId));
+      }
+
+      // School Audit Logs (Append-Only)
+      match /school_audit_logs/{logId} {
+        allow get: if isValidId(schoolId) && isValidId(logId) && (isPlatformOwner() || isSchoolAdmin(schoolId));
+        allow list: if isPlatformOwnerEmail() || (isVerifiedUser() && request.auth.token.email in resource.data.accessEmails);
+        allow create: if isValidId(schoolId) && isValidId(logId) &&
+          (exists(/databases/$(database)/documents/schools/$(schoolId)) || existsAfter(/databases/$(database)/documents/schools/$(schoolId))) &&
+          (isPlatformOwner() || isSchoolMember(schoolId)) &&
+          incoming().createdByUid == request.auth.uid &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          isValidSchoolRecord(incoming(), schoolId, logId);
+        allow update, delete: if false;
+      }
+
+      // Tenant-Isolated Operational Subcollections
+      match /{subcollection}/{docId} {
+        allow get: if isValidId(schoolId) && isValidId(docId) && isAllowedSubcollection(subcollection) && (
+          isPlatformOwner() ||
+          isSchoolMember(schoolId) ||
+          (isVerifiedUser() && (request.auth.token.email in existing().accessEmails || existing().userEmail == request.auth.token.email))
+        );
+        allow list: if isAllowedSubcollection(subcollection) && (
+          isPlatformOwnerEmail() ||
+          (isVerifiedUser() && (request.auth.token.email in resource.data.accessEmails || resource.data.userEmail == request.auth.token.email))
+        );
+        allow create: if isValidId(schoolId) && isValidId(docId) && isAllowedSubcollection(subcollection) &&
+          (exists(/databases/$(database)/documents/schools/$(schoolId)) || existsAfter(/databases/$(database)/documents/schools/$(schoolId))) &&
+          (isPlatformOwner() || isSchoolMember(schoolId)) &&
+          incoming().createdByUid == request.auth.uid &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          isValidSchoolRecord(incoming(), schoolId, docId);
+        allow update: if isValidId(schoolId) && isValidId(docId) && isAllowedSubcollection(subcollection) &&
+          isValidSchoolRecord(incoming(), schoolId, docId) &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time && (
+            isPlatformOwner() ||
+            isSchoolAdmin(schoolId) ||
+            (isSchoolMember(schoolId) && (request.auth.token.email in existing().accessEmails || existing().userEmail == request.auth.token.email))
+          );
+        allow delete: if isValidId(schoolId) && isValidId(docId) && isAllowedSubcollection(subcollection) && (
+          isPlatformOwner() || isSchoolAdmin(schoolId)
+        );
+      }
+    }
+  }
+}

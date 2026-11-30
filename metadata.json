@@ -1,0 +1,6 @@
+{
+  "name": "School Office Suite",
+  "description": "Multi-school ERP platform with Super Admin, School Admin, Staff, and Parent portals.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
